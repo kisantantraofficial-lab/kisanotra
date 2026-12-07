@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kisanotra Admin Panel – Two-Admin Login & Search</title>
+<style>
+:root{
+  --g1:#0b4628;
+  --g2:#166534;
+  --g3:#e8f5ea;
+  --bg:#f1f6f2;
+  --card:#ffffff;
+  --tx:#14291a;
+  --mut:#64748b;
+  --gold:#ffb703;
+  --cream:#fcf2db;
+  --leaf:#9be564;
+  --red:#c62828;
+}
+*{box-sizing:border-box;margin:0}
+body{
+  font-family:"Noto Sans Devanagari","Segoe UI",system-ui,sans-serif;
+  background:var(--bg);
+  color:var(--tx);
+  min-height:100vh;
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer}
+.hide{display:none!important}
+
+/* --- ADMIN LOGIN --- */
+#adminLogin{
+  min-height:100vh;
+  background:linear-gradient(160deg,#07331d,var(--g1));
+  display:flex;align-items:center;justify-content:center;padding:20px;
+}
+.login-box{
+  width:100%;max-width:420px;background:#fff;border-radius:22px;
+  padding:28px 24px;box-shadow:0 18px 40px rgba(0,0,0,.3);
+}
+.brand-row{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.brand-row h1{font-size:22px;color:var(--g1);font-weight:800}
+.brand-row span{font-size:12px;color:var(--mut);display:block}
+.lbl{display:block;font-size:12.5px;font-weight:700;color:#1e293b;margin:12px 0 5px}
+.inp{
+  width:100%;background:#f8fafc;border:1.5px solid #cbd5e1;
+  border-radius:11px;padding:11px 13px;font-size:14px;outline:0;
+}
+.inp:focus{border-color:var(--g1);background:#fff}
+.btn{
+  background:var(--g1);color:var(--cream);font-weight:700;
+  padding:11px 15px;border-radius:11px;font-size:13.5px;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+}
+.btn:hover{background:var(--g2)}
+.btn-full{width:100%;margin-top:16px}
+.btn-del{background:#fee2e2;color:var(--red);font-weight:700;padding:6px 10px;border-radius:8px;font-size:12px}
+
+.sync-pill{
+  margin-top:12px;padding:8px 12px;border-radius:10px;font-size:12px;font-weight:700;
+  background:#fef3c7;color:#92400e;text-align:center;
+}
+.sync-pill.live{background:#dcfce7;color:#166534}
+
+/* --- TOPBAR --- */
+header{
+  background:var(--g1);color:var(--cream);
+  padding:12px 20px;display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:20;box-shadow:0 2px 10px rgba(0,0,0,.15);
+  flex-wrap:wrap;gap:10px;
+}
+.h-brand{display:flex;align-items:center;gap:10px}
+.h-brand b{font-size:18px;letter-spacing:.3px}
+.h-brand small{display:block;font-size:11px;color:#bde3cb}
+.h-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.admin-badge{
+  background:rgba(255,255,255,.12);color:#fcf2db;
+  padding:5px 11px;border-radius:99px;font-size:12px;font-weight:600;
+}
+.logout-btn{
+  background:rgba(255,255,255,.18);color:var(--cream);
+  padding:7px 14px;border-radius:99px;font-size:12.5px;font-weight:700;
+}
+
+/* --- GLOBAL SEARCH BAR --- */
+.search-banner{
+  max-width:1180px;margin:16px auto 0;padding:0 18px;
+}
+.search-card{
+  background:#fff;border:1.5px solid #cde7d3;border-radius:16px;
+  padding:12px 14px;box-shadow:0 2px 10px rgba(0,0,0,.04);
+}
+.search-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.search-input-wrap{flex:1;min-width:220px;position:relative;display:flex;align-items:center}
+.search-input-wrap input{
+  width:100%;background:#f8fafc;border:1.5px solid #cbd5e1;
+  border-radius:11px;padding:10px 36px 10px 13px;font-size:14px;outline:0;
+}
+.search-input-wrap input:focus{border-color:var(--g1);background:#fff}
+.clear-q{
+  position:absolute;right:10px;color:var(--mut);font-size:15px;font-weight:700;
+}
+.search-results{
+  margin-top:12px;padding-top:12px;border-top:1px solid #e8f5ea;
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;
+}
+.res-box{
+  background:#f8fafc;border:1px solid #dcebe0;border-radius:12px;
+  padding:11px;cursor:pointer;text-align:left;transition:.15s;
+}
+.res-box:hover{border-color:var(--g1);background:#f2faf4}
+.res-tag{
+  display:inline-block;font-size:10.5px;font-weight:700;
+  background:#e8f5ea;color:var(--g1);padding:2px 8px;border-radius:99px;margin-bottom:4px;
+}
+.res-box b{font-size:13.5px;color:var(--tx);display:block}
+.res-box p{font-size:12px;color:var(--mut);margin-top:3px;line-height:1.4}
+
+/* --- DASHBOARD LAYOUT --- */
+.wrap{
+  max-width:1180px;margin:0 auto;padding:16px 18px 24px;
+  display:grid;grid-template-columns:300px 1fr;gap:18px;
+}
+@media(max-width:860px){.wrap{grid-template-columns:1fr}}
+
+.panel{
+  background:#fff;border-radius:16px;padding:16px;
+  box-shadow:0 2px 10px rgba(0,0,0,.05);border:1px solid #e2ece5;
+}
+.panel h2{font-size:15.5px;color:var(--g1);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
+
+/* Section List */
+.sec-list{display:flex;flex-direction:column;gap:6px;max-height:74vh;overflow-y:auto}
+.sec-item{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 12px;border-radius:11px;font-size:13.5px;font-weight:700;
+  text-align:left;background:#f8fafc;border:1px solid #e2e8f0;
+}
+.sec-item.on{background:var(--g1);color:var(--cream);border-color:var(--g1)}
+.sec-cnt{font-size:11px;padding:2px 8px;border-radius:99px;background:rgba(0,0,0,.08)}
+.sec-item.on .sec-cnt{background:rgba(255,255,255,.2);color:var(--cream)}
+
+/* Sub-folders */
+.folder-bar{
+  display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;padding-bottom:12px;
+  border-bottom:1px solid #e8f5ea;
+}
+.f-chip{
+  padding:8px 13px;border-radius:11px;font-size:13px;font-weight:700;
+  background:#e8f5ea;color:var(--g1);border:1.5px solid #cde7d3;
+  display:inline-flex;align-items:center;gap:6px;
+}
+.f-chip.on{background:var(--g1);color:var(--cream);border-color:var(--g1)}
+.new-folder-row{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+
+/* Media Upload Box */
+.media-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+@media(max-width:600px){.media-grid{grid-template-columns:1fr}}
+.upload-box{
+  border:2px dashed #b7d9c0;background:#f7fbf8;border-radius:12px;
+  padding:12px;text-align:center;
+}
+.upload-box label{
+  display:inline-block;background:var(--g1);color:var(--cream);
+  padding:6px 12px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;margin-top:6px;
+}
+.preview-media{
+  margin-top:8px;max-height:140px;width:100%;object-fit:cover;
+  border-radius:9px;border:1px solid #cbd5e1;
+}
+
+/* Saved Content Cards */
+.item-card{
+  background:#f8fafc;border:1px solid #e2e8f0;border-radius:13px;
+  padding:13px;margin-top:10px;
+}
+.item-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.item-card h4{color:var(--g1);font-size:15px}
+.item-card p{font-size:13px;color:#334155;margin-top:5px;line-height:1.55}
+.item-media-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:9px}
+.item-media-row img,.item-media-row video{
+  width:160px;height:105px;object-fit:cover;border-radius:9px;border:1px solid #cbd5e1;background:#000;
+}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.stat-box{background:#e8f5ea;padding:11px;border-radius:12px;text-align:center}
+.stat-box b{font-size:19px;color:var(--g1);display:block}
+.stat-box span{font-size:11.5px;color:#334155;font-weight:600}
+
+.toast{
+  position:fixed;right:20px;bottom:20px;background:#14291a;color:#fff;
+  padding:10px 16px;border-radius:12px;font-size:13px;opacity:0;
+  transition:.25s;z-index:50;pointer-events:none;
+}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="klogo" viewBox="0 0 120 130">
+    <rect x="24" y="14" width="18" height="102" rx="9" fill="#FFB703"/>
+    <line x1="44" y1="68" x2="94" y2="112" stroke="#FCF2DB" stroke-width="18" stroke-linecap="round"/>
+    <path d="M42 68 C46 36, 70 16, 102 14 C98 46, 78 64, 42 68 Z" fill="#9BE564"/>
+  </symbol>
+</svg>
+
+<!-- 1. TWO-ADMIN LOGIN SCREEN -->
+<section id="adminLogin">
+  <div class="login-box">
+    <div class="brand-row">
+      <div style="background:#0b4628;padding:8px;border-radius:14px;display:grid;place-items:center">
+        <svg width="34" height="38"><use href="#klogo"/></svg>
+      </div>
+      <div>
+        <h1>Kisanotra Admin</h1>
+        <span>दो एडमिन लॉगिन • सर्च और लाइव कंटेंट कंट्रोल</span>
+      </div>
+    </div>
+
+    <label class="lbl">एडमिन ईमेल आईडी (Admin Email)</label>
+    <input class="inp" id="admEmail" type="email" value="" autocomplete="off" placeholder="अपनी एडमिन ईमेल लिखें">
+
+    <label class="lbl">पासवर्ड (Password)</label>
+    <input class="inp" id="admPass" type="password" value="" autocomplete="new-password" placeholder="अपना पासवर्ड लिखें">
+
+    <div id="fbStatusPill" class="sync-pill">🟡 लोकल मोड (FIREBASE_CONFIG भरने पर Live Firebase Sync चालू होगा)</div>
+    <div id="admErr" style="color:var(--red);font-size:12px;margin-top:8px"></div>
+    <button class="btn btn-full" onclick="loginAdmin()">लॉगिन करें (Admin Panel खोलें) ➔</button>
+  </div>
+</section>
+
+<!-- 2. MAIN ADMIN DASHBOARD -->
+<section id="adminApp" class="hide">
+  <header>
+    <div class="h-brand">
+      <svg width="28" height="32"><use href="#klogo"/></svg>
+      <div>
+        <b>Kisanotra – Admin Control Panel</b>
+        <small>2 एडमिन एक्सेस • इंस्टेंट सर्च • Sub-Folders • Photo & Video</small>
+      </div>
+    </div>
+    <div class="h-right">
+      <span class="admin-badge" id="fbHeaderBadge">🟡 Local Mode</span>
+      <span class="admin-badge" id="loggedAdminBadge">👤 Admin</span>
+      <button class="logout-btn" onclick="logoutAdmin()">⎋ लॉगआउट</button>
+    </div>
+  </header>
+
+  <!-- GLOBAL SEARCH BAR -->
+  <div class="search-banner">
+    <div class="search-card">
+      <div class="search-top">
+        <div class="search-input-wrap">
+          <input id="globalSearch" type="search" placeholder="🔍 कुछ भी सर्च करें: सेक्शन, Sub-Folder, फसल, रोग, किस्म या जानकारी..." oninput="runSearch()">
+          <button type="button" class="clear-q" id="clearSearchBtn" onclick="clearSearch()" title="Clear">✕</button>
+        </div>
+        <button type="button" class="btn" onclick="runSearch()">खोजें (Search)</button>
+      </div>
+      <div id="searchResultsWrap" class="hide">
+        <div style="font-size:12px;color:var(--mut);margin-top:10px" id="searchSummary"></div>
+        <div class="search-results" id="searchResults"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <aside class="panel">
+      <h2><span>1. ऐप सेक्शन चुनें (22)</span></h2>
+      <div class="sec-list" id="secList"></div>
+    </aside>
+
+    <main>
+      <div class="stats">
+        <div class="stat-box"><b id="stSecs">22</b><span>कुल मुख्य सेक्शन</span></div>
+        <div class="stat-box"><b id="stFolders">0</b><span>कुल Sub-Folders</span></div>
+        <div class="stat-box"><b id="stPosts">0</b><span>कुल जानकारी पोस्ट</span></div>
+      </div>
+
+      <!-- Sub-Folders inside Selected Section -->
+      <div class="panel" style="margin-bottom:16px">
+        <h2>
+          <span>2. <span id="curSecTitle"></span> — Sub-Folders</span>
+          <span style="font-size:11.5px;color:var(--mut)">Sub-Folder चुनें या नया बनाएं</span>
+        </h2>
+
+        <div class="new-folder-row">
+          <input class="inp" id="newFolderIcon" value="📁" style="width:62px;text-align:center" title="Emoji Icon">
+          <input class="inp" id="newFolderName" placeholder="नया Sub-Folder नाम (जैसे: HD-2967, सरसों किस्में, यूरिया...)">
+          <button class="btn" onclick="createSubFolder()">+ Sub-Folder बनाएं</button>
+        </div>
+
+        <div class="folder-bar" id="folderBar"></div>
+      </div>
+
+      <!-- Add Data + Photo + Video inside Active Sub-Folder -->
+      <div class="panel" id="editorPanel">
+        <h2><span>3. "<span id="curFolderTitle"></span>" में नया डेटा, फोटो व वीडियो जोड़ें</span></h2>
+
+        <label class="lbl">शीर्षक (Title) *</label>
+        <input class="inp" id="postTitle" placeholder="जैसे: उन्नत किस्म / रोग / खाद / योजना का नाम">
+
+        <label class="lbl">विस्तृत जानकारी / सलाह (Description) *</label>
+        <textarea class="inp" id="postDesc" rows="3" placeholder="पूरी जानकारी, लक्षण, मात्रा या उपयोग की विधि लिखें..."></textarea>
+
+        <div class="media-grid">
+          <div class="upload-box">
+            <div style="font-size:13px;font-weight:700;color:var(--g1)">🖼️ फोटो अपलोड (Photo)</div>
+            <div style="font-size:11px;color:var(--mut)">JPG, PNG, WEBP या Photo URL</div>
+            <label>फोटो चुनें
+              <input type="file" id="photoFile" accept="image/*" class="hide" onchange="handlePhoto(this)">
+            </label>
+            <input class="inp" id="photoUrl" placeholder="या फोटो URL पेस्ट करें" style="margin-top:8px;padding:7px 10px;font-size:12px" oninput="previewPhotoUrl(this.value)">
+            <img id="photoPrev" class="preview-media hide" alt="Photo Preview">
+          </div>
+
+          <div class="upload-box">
+            <div style="font-size:13px;font-weight:700;color:var(--g1)">🎬 वीडियो अपलोड (Video)</div>
+            <div style="font-size:11px;color:var(--mut)">MP4, WEBM या Video URL</div>
+            <label>वीडियो चुनें
+              <input type="file" id="videoFile" accept="video/*" class="hide" onchange="handleVideo(this)">
+            </label>
+            <input class="inp" id="videoUrl" placeholder="या वीडियो URL पेस्ट करें" style="margin-top:8px;padding:7px 10px;font-size:12px" oninput="previewVideoUrl(this.value)">
+            <video id="videoPrev" class="preview-media hide" controls></video>
+          </div>
+        </div>
+
+        <button class="btn btn-full" onclick="publishPost()">✅ Sub-Folder में डेटा, फोटो व वीडियो सेव करें</button>
+      </div>
+
+      <!-- Existing Posts inside Active Sub-Folder -->
+      <div class="panel" style="margin-top:16px">
+        <h2><span>📂 "<span id="listFolderTitle"></span>" की जानकारी</span></h2>
+        <div id="postsList"></div>
+      </div>
+    </main>
+  </div>
+</section>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+
+// =========================================================================
+// 1. यहाँ अपनी FIREBASE API KEY और प्रोजेक्ट की डिटेल्स डालें:
+// =========================================================================
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyCnISZ4FzCIrLc_zNKEoef7dgr8BOm_iLc",
+  authDomain: "kisanotra-47e9e.firebaseapp.com",
+  databaseURL: "https://kisanotra-47e9e-default-rtdb.firebaseio.com",
+  projectId: "kisanotra-47e9e",
+  storageBucket: "kisanotra-47e9e.firebasestorage.app",
+  messagingSenderId: "581648469354",
+  appId: "1:581648469354:web:1478e2531debb1fb64a913",
+  measurementId: "G-X9PSBX7KEX"
+};
+// =========================================================================
+// 2. यहाँ दोनों एडमिन (2 लोगों) की ईमेल आईडी और पासवर्ड डालें/बदलें:
+// =========================================================================
+const ADMIN_USERS = [
+  {
+    name: "Admin 1",
+    email: "kisantantraofficial@gmail.com",   // <-- पहला एडमिन ईमेल
+    password: "Gonda@1234"      // <-- पहला एडमिन पासवर्ड
+  },
+  {
+    name: "Admin 2",
+    email: "mrsachinvlog@gmail.com",   // <-- दूसरा एडमिन ईमेल
+    password: "Ssp@639720"      // <-- दूसरा एडमिन पासवर्ड
+  }
+];
+
+const SECTIONS=[
+  {id:"weather",icon:"⛅",name:"मौसम (Weather)"},
+  {id:"mandi",icon:"📈",name:"मंडी भाव (Mandi Rates)"},
+  {id:"schemes",icon:"🏛️",name:"सरकारी योजनाएँ (Govt Schemes)"},
+  {id:"msp",icon:"📊",name:"फसल एमएसपी (Crop MSP)"},
+  {id:"ins",icon:"🛡️",name:"फसल बीमा (Crop Insurance)"},
+  {id:"seeds",icon:"🌱",name:"बीज (Seeds)"},
+  {id:"fert",icon:"🧪",name:"खाद व उर्वरक (Fertilizers)"},
+  {id:"soil",icon:"🪴",name:"मिट्टी जाँच (Soil Testing)"},
+  {id:"rabi",icon:"🌾",name:"रबी फसलें (Rabi Crops)"},
+  {id:"kharif",icon:"🌿",name:"खरीफ फसलें (Kharif Crops)"},
+  {id:"zaid",icon:"🍉",name:"जायद फसलें (Zaid Crops)"},
+  {id:"nursery",icon:"🌳",name:"नर्सरी (Nursery)"},
+  {id:"icar",icon:"🏅",name:"ICAR किस्में (ICAR Varieties)"},
+  {id:"disease",icon:"🍃",name:"रोग पहचान (Disease ID)"},
+  {id:"pest",icon:"🐛",name:"कीट नियंत्रण (Pest Control)"},
+  {id:"protect",icon:"🛡️",name:"फसल सुरक्षा (Crop Protection)"},
+  {id:"organic",icon:"♻️",name:"जैविक खेती (Organic Farming)"},
+  {id:"tractor",icon:"🚜",name:"ट्रैक्टर जानकारी (Tractor Info)"},
+  {id:"dealers",icon:"🏪",name:"नजदीकी डीलर (Coming Soon)"},
+  {id:"scan",icon:"📷",name:"कैमरा स्कैन (Camera Scan)"},
+  {id:"chat",icon:"🤖",name:"AI चैटबॉट (AI Chatbot)"},
+  {id:"call",icon:"☎️",name:"किसान कॉल सेंटर"}
+];
+
+const STORAGE_KEY="kisanotra_cms_v3";
+const FB_PATH="features";
+
+const hasFirebase = Boolean(
+  FIREBASE_CONFIG.apiKey &&
+  FIREBASE_CONFIG.databaseURL &&
+  FIREBASE_CONFIG.projectId
+);
+
+let fbApp=null, fbAuth=null, fbDb=null;
+if(hasFirebase){
+  fbApp=initializeApp(FIREBASE_CONFIG);
+  fbAuth=getAuth(fbApp);
+  fbDb=getDatabase(fbApp);
+}
+
+function buildInitialCMS(){
+  const saved=localStorage.getItem(STORAGE_KEY);
+  if(saved){try{return JSON.parse(saved)}catch(e){}}
+
+  const sampleInfo={
+    icar:{
+      wheat:[{title:"HD-3226 (पूसा यशस्वी)",desc:"सिंचित समय पर बुवाई के लिए उपयुक्त ICAR किस्म; रतुआ रोग प्रतिरोधी और औसत उपज ~57-60 क्विंटल/हेक्टेयर।"}],
+      mustard:[{title:"RH-725 / Pusa Mustard-30",desc:"तेल प्रतिशत अधिक (~42%), समय पर बुवाई पर अच्छी पैदावार और प्रमुख रोगों के प्रति बेहतर सहनशीलता।"}],
+      rice:[{title:"Pusa Basmati-1121 / Swarna",desc:"उच्च गुणवत्ता और अच्छी पैदावार वाली किस्में; खेत में जल निकासी और संतुलित पोषण का ध्यान रखें।"}]
+    },
+    disease:{
+      wheat:[{title:"पीला रतुआ (Yellow Rust)",desc:"पत्तियों पर पीली धारियों जैसा पाउडर दिखता है। नियंत्रण: प्रोपिकोनाज़ोल 25% EC (1 मिली/लीटर पानी) का छिड़काव करें।"}],
+      mustard:[{title:"सफेद रतुआ (White Rust)",desc:"पत्तियों की निचली सतह पर सफेद फफोले बनते हैं। नियंत्रण: मेटालैक्सिल + मैन्कोज़ेब का छिड़काव करें।"}],
+      rice:[{title:"झोंका रोग (Blast)",desc:"पत्तियों पर नाव के आकार के धब्बे। नियंत्रण: ट्राइसाइक्लाज़ोल 75% WP का छिड़काव करें।"}]
+    }
+  };
+
+  const data={};
+  SECTIONS.forEach(s=>{
+    const cropDefs=[
+      {key:"wheat",icon:"🌾",name:"गेहूं (Wheat)"},
+      {key:"mustard",icon:"🌼",name:"सरसों (Mustard)"},
+      {key:"rice",icon:"🌱",name:"धान (Rice)"}
+    ];
+    data[s.id]=cropDefs.map(c=>{
+      const preset=(sampleInfo[s.id]&&sampleInfo[s.id][c.key])||[];
+      const items=preset.length?preset.map((p,idx)=>({id:"seed_"+s.id+"_"+c.key+"_"+idx,title:p.title,desc:p.desc,photo:"",video:""})):[
+        {
+          id:"def_"+s.id+"_"+c.key,
+          title:c.name+" — "+s.name+" मार्गदर्शिका",
+          desc:c.name+" के लिए "+s.name+" से जुड़ी सामान्य सलाह और आवश्यक बिंदु यहाँ उपलब्ध हैं। आप यहाँ नई जानकारी, फोटो या वीडियो जोड़ सकते हैं।",
+          photo:"",
+          video:""
+        }
+      ];
+      return {id:"f_"+s.id+"_"+c.key,icon:c.icon,name:c.name,items};
+    });
+  });
+  return data;
+}
+
+let cms=buildInitialCMS();
+let curSecId="icar";
+let curFolderId=(cms[curSecId]&&cms[curSecId][0])?cms[curSecId][0].id:"";
+let tempPhoto="",tempVideo="";
+
+const $=s=>document.querySelector(s);
+
+function updateSyncUI(){
+  const pill=$("#fbStatusPill");
+  const hBadge=$("#fbHeaderBadge");
+  if(hasFirebase){
+    pill.textContent="🟢 Firebase Live Sync सक्रिय (API Key Connected)";
+    pill.classList.add("live");
+    if(hBadge)hBadge.textContent="🟢 Firebase Live";
+  }else{
+    pill.textContent="🟡 लोकल मोड (FIREBASE_CONFIG में API Key डालें)";
+    pill.classList.remove("live");
+    if(hBadge)hBadge.textContent="🟡 Local Mode";
+  }
+}
+updateSyncUI();
+
+function toast(m){
+  const t=$("#toast");t.textContent=m;t.classList.add("on");
+  clearTimeout(toast.i);toast.i=setTimeout(()=>t.classList.remove("on"),2300);
+}
+
+function saveCMS(){
+  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(cms))}
+  catch(e){toast("बड़ी फ़ाइल के लिए URL का उपयोग करें")}
+
+  if(hasFirebase && fbDb){
+    set(ref(fbDb, FB_PATH), cms)
+      .then(()=>toast("Firebase में लाइव अपडेट हो गया!"))
+      .catch(()=>toast("Firebase लिखने में त्रुटि—Rules जांचें"));
+  }
+  updateStats();
+}
+
+function startRealtimeListener(){
+  if(!hasFirebase || !fbDb)return;
+  onValue(ref(fbDb, FB_PATH), snap=>{
+    const remote=snap.val();
+    if(remote && typeof remote==="object"){
+      cms=remote;
+      localStorage.setItem(STORAGE_KEY,JSON.stringify(cms));
+      if(!$("#adminApp").classList.contains("hide")){
+        renderAll();
+        if($("#globalSearch").value.trim())runSearch();
+      }
+    }
+  });
+}
+
+async function loginAdmin(){
+  const em=$("#admEmail").value.trim().toLowerCase();
+  const pw=$("#admPass").value;
+  if(!em||!pw){
+    $("#admErr").textContent="कृपया ईमेल आईडी और पासवर्ड दोनों दर्ज करें";
+    return;
+  }
+
+  const matchedUser = ADMIN_USERS.find(
+    u => u.email.trim().toLowerCase() === em && u.password === pw
+  );
+
+  if(!matchedUser){
+    $("#admErr").textContent="अमान्य ईमेल आईडी या पासवर्ड।";
+    return;
+  }
+
+  if(hasFirebase && fbAuth){
+    try{
+      await signInWithEmailAndPassword(fbAuth, em, pw);
+    }catch(err){
+      $("#admErr").textContent="Firebase Auth त्रुटि: "+err.message;
+      return;
+    }
+  }
+
+  $("#admErr").textContent="";
+  $("#loggedAdminBadge").textContent="👤 "+matchedUser.email;
+  $("#adminLogin").classList.add("hide");
+  $("#adminApp").classList.remove("hide");
+  startRealtimeListener();
+  renderAll();
+}
+
+async function logoutAdmin(){
+  if(hasFirebase && fbAuth){
+    try{await signOut(fbAuth)}catch(e){}
+  }
+  $("#admEmail").value="";
+  $("#admPass").value="";
+  $("#admErr").textContent="";
+  $("#adminApp").classList.add("hide");
+  $("#adminLogin").classList.remove("hide");
+}
+
+function getFoldersArray(secId){
+  const raw=cms[secId];
+  if(!raw)return[];
+  return Array.isArray(raw)?raw:Object.values(raw);
+}
+
+function getItemsArray(folder){
+  if(!folder||!folder.items)return[];
+  return Array.isArray(folder.items)?folder.items:Object.values(folder.items);
+}
+
+/* Instant Search across Sections, Sub-Folders & Saved Posts */
+window.runSearch=function(){
+  const q=$("#globalSearch").value.trim().toLowerCase();
+  const wrap=$("#searchResultsWrap");
+  const list=$("#searchResults");
+  const sum=$("#searchSummary");
+
+  if(!q){
+    wrap.classList.add("hide");
+    list.innerHTML="";
+    renderSections();
+    return;
+  }
+
+  renderSections(q);
+  const matches=[];
+
+  SECTIONS.forEach(s=>{
+    if(s.name.toLowerCase().includes(q)){
+      matches.push({
+        type:"Section",
+        secId:s.id,
+        folderId:(getFoldersArray(s.id)[0]||{}).id||"",
+        title:s.icon+" "+s.name,
+        desc:"मुख्य सेक्शन खोलने के लिए क्लिक करें"
+      });
+    }
+    getFoldersArray(s.id).forEach(f=>{
+      if((f.name||"").toLowerCase().includes(q)){
+        matches.push({
+          type:"Sub-Folder",
+          secId:s.id,
+          folderId:f.id,
+          title:(f.icon||"📁")+" "+f.name,
+          desc:"सेक्शन: "+s.name
+        });
+      }
+      getItemsArray(f).forEach(it=>{
+        const hay=((it.title||"")+" "+(it.desc||"")).toLowerCase();
+        if(hay.includes(q)){
+          matches.push({
+            type:"जानकारी / पोस्ट",
+            secId:s.id,
+            folderId:f.id,
+            title:it.title||"पोस्ट",
+            desc:(it.desc||"")+" ("+s.name+" › "+(f.name||"")+")"
+          });
+        }
+      });
+    });
+  });
+
+  wrap.classList.remove("hide");
+  sum.textContent=`"${$("#globalSearch").value.trim()}" के लिए ${matches.length} परिणाम मिले (क्लिक करके खोलें):`;
+
+  if(!matches.length){
+    list.innerHTML=`<div style="font-size:13px;color:var(--mut)">कोई परिणाम नहीं मिला।</div>`;
+    return;
+  }
+
+  list.innerHTML=matches.slice(0,18).map(m=>`
+    <button type="button" class="res-box" onclick="window.jumpToMatch('${m.secId}','${m.folderId}')">
+      <span class="res-tag">${m.type}</span>
+      <b>${m.title}</b>
+      <p>${m.desc}</p>
+    </button>`).join("");
+};
+
+window.clearSearch=function(){
+  $("#globalSearch").value="";
+  $("#searchResultsWrap").classList.add("hide");
+  $("#searchResults").innerHTML="";
+  renderSections("");
+};
+
+window.jumpToMatch=function(secId,folderId){
+  curSecId=secId;
+  const folders=getFoldersArray(secId);
+  curFolderId=folderId||(folders[0]&&folders[0].id)||"";
+  renderAll();
+  toast("सेक्शन और Sub-Folder खुल गया");
+};
+
+function renderAll(){
+  renderSections($("#globalSearch").value.trim().toLowerCase());
+  renderFolders();
+  renderPosts();
+  updateStats();
+}
+
+function updateStats(){
+  let fCount=0,pCount=0;
+  Object.values(cms||{}).forEach(arr=>{
+    const list=Array.isArray(arr)?arr:Object.values(arr||{});
+    fCount+=list.length;
+    list.forEach(f=>{
+      const items=Array.isArray(f.items)?f.items:Object.values(f.items||{});
+      pCount+=items.length;
+    });
+  });
+  $("#stFolders").textContent=fCount;
+  $("#stPosts").textContent=pCount;
+}
+
+function renderSections(filterQ=""){
+  const filtered=filterQ
+    ? SECTIONS.filter(s=>s.name.toLowerCase().includes(filterQ))
+    : SECTIONS;
+
+  const listToRender=filtered.length?filtered:SECTIONS;
+  $("#secList").innerHTML=listToRender.map(s=>{
+    const folders=getFoldersArray(s.id);
+    return `<button class="sec-item ${s.id===curSecId?'on':''}" onclick="window.selectSection('${s.id}')">
+      <span>${s.icon} ${s.name}</span>
+      <span class="sec-cnt">${folders.length} 📁</span>
+    </button>`;
+  }).join("");
+}
+
+window.selectSection=function(id){
+  curSecId=id;
+  let folders=getFoldersArray(curSecId);
+  if(!folders.length){
+    cms[curSecId]=[{id:"f_"+Date.now(),icon:"📁",name:"सामान्य (General)",items:[]}];
+    folders=cms[curSecId];
+  }
+  curFolderId=folders[0].id;
+  renderAll();
+};
+
+function renderFolders(){
+  const sec=SECTIONS.find(x=>x.id===curSecId);
+  $("#curSecTitle").textContent=sec?sec.name:"";
+  const folders=getFoldersArray(curSecId);
+  $("#folderBar").innerHTML=folders.map(f=>{
+    const cnt=getItemsArray(f).length;
+    return `<button class="f-chip ${f.id===curFolderId?'on':''}" onclick="window.selectFolder('${f.id}')">
+      <span>${f.icon} ${f.name} (${cnt})</span>
+    </button>`;
+  }).join("");
+
+  const activeF=folders.find(x=>x.id===curFolderId)||folders[0];
+  if(activeF){
+    curFolderId=activeF.id;
+    $("#curFolderTitle").textContent=activeF.icon+" "+activeF.name;
+    $("#listFolderTitle").textContent=activeF.icon+" "+activeF.name;
+  }
+}
+
+window.selectFolder=function(fid){
+  curFolderId=fid;
+  renderFolders();
+  renderPosts();
+};
+
+window.createSubFolder=function(){
+  const name=$("#newFolderName").value.trim();
+  const icon=$("#newFolderIcon").value.trim()||"📁";
+  if(!name){toast("कृपया Sub-Folder का नाम लिखें");return}
+  const folders=getFoldersArray(curSecId);
+  const nf={
+    id:"f_"+Date.now(),
+    icon,
+    name,
+    items:[{
+      id:"init_"+Date.now(),
+      title:name+" — शुरुआती जानकारी",
+      desc:name+" Sub-Folder तैयार है। यहाँ आप नई जानकारी, फोटो या वीडियो जोड़ सकते हैं।",
+      photo:"",
+      video:""
+    }]
+  };
+  folders.push(nf);
+  cms[curSecId]=folders;
+  curFolderId=nf.id;
+  $("#newFolderName").value="";
+  saveCMS();
+  renderAll();
+  toast("नया Sub-Folder बन गया: "+name);
+};
+
+window.handlePhoto=function(input){
+  const file=input.files[0];if(!file)return;
+  const r=new FileReader();
+  r.onload=e=>{tempPhoto=e.target.result;$("#photoPrev").src=tempPhoto;$("#photoPrev").classList.remove("hide")};
+  r.readAsDataURL(file);
+};
+window.previewPhotoUrl=function(url){
+  tempPhoto=url.trim();
+  if(tempPhoto){$("#photoPrev").src=tempPhoto;$("#photoPrev").classList.remove("hide")}
+  else{$("#photoPrev").classList.add("hide")}
+};
+window.handleVideo=function(input){
+  const file=input.files[0];if(!file)return;
+  tempVideo=URL.createObjectURL(file);
+  $("#videoPrev").src=tempVideo;$("#videoPrev").classList.remove("hide");
+};
+window.previewVideoUrl=function(url){
+  tempVideo=url.trim();
+  if(tempVideo){$("#videoPrev").src=tempVideo;$("#videoPrev").classList.remove("hide")}
+  else{$("#videoPrev").classList.add("hide")}
+};
+
+window.publishPost=function(){
+  const title=$("#postTitle").value.trim();
+  const desc=$("#postDesc").value.trim();
+  if(!title||!desc){toast("शीर्षक और जानकारी दोनों भरें");return}
+  const folders=getFoldersArray(curSecId);
+  const folder=folders.find(x=>x.id===curFolderId);
+  if(!folder)return;
+
+  const items=getItemsArray(folder);
+  items.unshift({
+    id:"post_"+Date.now(),
+    title,
+    desc,
+    photo:tempPhoto,
+    video:tempVideo
+  });
+  folder.items=items;
+
+  $("#postTitle").value="";$("#postDesc").value="";
+  $("#photoUrl").value="";$("#videoUrl").value="";
+  $("#photoFile").value="";$("#videoFile").value="";
+  $("#photoPrev").classList.add("hide");$("#videoPrev").classList.add("hide");
+  tempPhoto="";tempVideo="";
+
+  saveCMS();
+  renderFolders();
+  renderPosts();
+  toast("जानकारी Sub-Folder में सेव हो गई!");
+};
+
+function renderPosts(){
+  const folders=getFoldersArray(curSecId);
+  const folder=folders.find(x=>x.id===curFolderId);
+  const items=getItemsArray(folder);
+  if(!folder||!items.length){
+    $("#postsList").innerHTML=`<p style="font-size:13px;color:var(--mut)">इस Sub-Folder में अभी कोई डेटा नहीं है।</p>`;
+    return;
+  }
+  $("#postsList").innerHTML=items.map(item=>`
+    <div class="item-card">
+      <div class="item-top">
+        <h4>${item.title}</h4>
+        <button class="btn-del" onclick="window.deletePost('${item.id}')">हटाएं ✕</button>
+      </div>
+      <p>${item.desc}</p>
+      ${(item.photo||item.video)?`
+        <div class="item-media-row">
+          ${item.photo?`<img src="${item.photo}" alt="Crop Photo">`:""}
+          ${item.video?`<video src="${item.video}" controls></video>`:""}
+        </div>`:""}
+    </div>`).join("");
+}
+
+window.deletePost=function(pid){
+  const folders=getFoldersArray(curSecId);
+  const folder=folders.find(x=>x.id===curFolderId);
+  if(!folder)return;
+  folder.items=getItemsArray(folder).filter(x=>x.id!==pid);
+  saveCMS();
+  renderFolders();
+  renderPosts();
+  toast("पोस्ट हटा दी गई");
+};
+
+$("#admPass").addEventListener("keydown",e=>{if(e.key==="Enter")loginAdmin()});
+window.loginAdmin=loginAdmin;
+window.logoutAdmin=logoutAdmin;
+</script>
+</body>
+</html>
